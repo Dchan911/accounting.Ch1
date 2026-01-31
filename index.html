@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>パステル会計マスター 3級</title>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --main-pink: #FF8FB1;
+            --soft-blue: #BCE7FD;
+            --lemon: #FFF5B7;
+            --mint: #B9F3E4;
+            --text-dark: #5D5458;
+            --white: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background: linear-gradient(135deg, var(--soft-blue), var(--mint));
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 95%;
+            max-width: 420px;
+            height: 85vh;
+            background: var(--white);
+            border-radius: 40px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 6px solid var(--white);
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            height: 100%;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .active { display: flex; }
+
+        .btn {
+            background: var(--main-pink);
+            color: var(--white);
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #E57A9B;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #E57A9B; }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #E57A9B; }
+
+        .choice-btn {
+            background: var(--white);
+            color: var(--text-dark);
+            border: 3px solid var(--soft-blue);
+            box-shadow: 0 4px 0 var(--soft-blue);
+        }
+        .choice-btn:hover { background: #F0F9FF; border-color: var(--main-pink); box-shadow: 0 4px 0 var(--main-pink); }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .progress-bar { background: #EEE; height: 10px; border-radius: 10px; margin-bottom: 20px; flex-grow: 1; margin: 0 10px; position: relative; }
+        .progress-fill { background: var(--main-pink); height: 100%; border-radius: 10px; width: 0%; transition: width 0.3s; }
+
+        .question-area {
+            background: var(--lemon);
+            padding: 20px;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .mini-tip {
+            font-size: 0.75rem;
+            color: #A08500;
+            margin-top: 8px;
+            background: rgba(255,255,255,0.5);
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-weight: 400;
+        }
+
+        .col-card {
+            background: var(--mint);
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-top: 15px;
+            border: 2px solid #94DBC9;
+        }
+
+        .char-box { font-size: 4rem; text-align: center; margin: 10px 0; }
+        .heart { color: var(--main-pink); display: inline-block; animation: heartBeat 1.5s infinite; }
+        @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+        <div class="char-box">🍩</div>
+        <h1 style="text-align:center; color: var(--main-pink); font-size: 1.8rem;">Candy Accounting</h1>
+        <p style="text-align:center; font-size: 0.9rem;">第1章：財務諸表のキホン<br>パステルな世界で楽しくお勉強しよ♪</p>
+        <div class="col-card" style="text-align:center;">
+            <b>会計情報は「企業の地図」！</b><br>
+            迷子にならないように読み方をマスターしてね<span class="heart">❤</span>
+        </div>
+        <button class="btn" style="margin-top: auto;" onclick="initGame()">スタート！</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+        <div class="header">
+            <span style="font-size: 0.8rem; font-weight: bold;" id="step-label">Step 1</span>
+            <div class="progress-bar"><div id="p-fill" class="progress-fill"></div></div>
+            <span style="font-size: 0.8rem; font-weight: bold;" id="timer">00.0</span>
+        </div>
+        <div class="question-area">
+            <div id="q-text"></div>
+            <div class="mini-tip" id="mini-tip"></div>
+        </div>
+        <div id="choice-container" style="display: flex; flex-direction: column; gap: 5px;"></div>
+    </div>
+
+    <!-- Feedback Screen -->
+    <div id="feedback-screen" class="screen">
+        <div class="char-box" id="f-emoji"></div>
+        <h2 id="f-title" style="text-align: center;"></h2>
+        <div class="col-card">
+            <div style="font-weight:bold; color: #5D9B8B; margin-bottom: 5px;">🧁 なるほどコラム</div>
+            <div id="f-column"></div>
+        </div>
+        <button class="btn" id="next-btn" style="margin-top: auto;" onclick="goNext()">次へすすむ</button>
+    </div>
+
+    <!-- All Clear -->
+    <div id="clear-screen" class="screen">
+        <div class="char-box">🎉</div>
+        <h1 style="text-align:center; color: var(--main-pink);">フルコンプ！</h1>
+        <p style="text-align:center; font-weight: bold;">あなたはもう会計マスター<span class="heart">❤</span></p>
+        <div class="col-card" id="final-stats" style="text-align:center;"></div>
+        <button class="btn" style="margin-top: auto;" onclick="location.reload()">もういっかい！</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "財務諸表が公開される一番の理由は？", tip: "誰かがその情報を待っているからだよ♪", a: ["会社のロゴを自慢するため", "ステークホルダーが利用するため", "社員のモチベーションUP", "社長の義務だから"], c: 1, col: "財務諸表は、投資家や銀行などの『ステークホルダー』が、その会社とどう付き合うか決めるための『地図』なんだ。利用者がいない地図なんて意味がないよね！" },
+        { q: "地図に例えると、地形図の記号ルールにあたるものは？", a: ["会社の社訓", "会計基準（ルール）", "社長の気分", "業界のウワサ"], tip: "ルールを知らないと、地図はただの絵に見えちゃう！", c: 1, col: "地図の記号と同じで、財務諸表にも『会計基準』というルールがあるんだ。これを学ぶことで、数字の羅列が意味のある情報に変わるよ。" },
+        { q: "利益は損益計算書の他に、貸借対照表のどこに含まれる？", a: ["資産の部", "純資産の部の利益剰余金", "負債の部", "どこにも含まれない"], tip: "稼いだ利益は、最終的に自分のサイフに貯まっていくイメージ！", c: 1, col: "P/Lで計算された利益は、B/Sの純資産（利益剰余金）の中に蓄積されるんだ。2つの表は『利益』っていう糸でつながっているんだよ。" },
+        { q: "「会社法」が主に守ろうとしているのは？", a: ["新しい投資家", "株主と債権者", "会社の近所の人", "海外の政府"], tip: "すでにお金を預けている人たちを大切にする法律だよ。", c: 1, col: "会社法は、経営者が預かったお金をどう使ったか報告させる『アカウンタビリティ（説明責任）』を重視しているんだ。" },
+        { q: "「金融商品取引法」の主な目的は？", a: ["従業員の給料をあげる", "投資者の保護", "銀行の利益を守る", "税金をたくさん取る"], tip: "みんなが安心して株を売買できるようにするよ！", c: 1, col: "金商法は、投資家が自分の責任で判断（自己責任原則）できるように、たっぷりと正確な情報を出させるための法律なんだよ。" },
+        { q: "経営者が資金の運用結果を報告する責任を何という？", a: ["ディスクロージャー", "アカウンタビリティ", "ゴーイングコンサーン", "自己責任原則"], tip: "「Account（会計）」する「Ability（責任）」のこと！", c: 1, col: "『預かったお金でこれだけ儲けました！』と報告する義務のこと。これが信頼の第一歩なんだね。" },
+        { q: "投資者が自らの判断と責任で行動する原則は？", a: ["アカウンタビリティ", "自己責任原則", "会計基準", "監査制度"], tip: "情報は出すけど、最後は自分で決めてね！というルール。", c: 1, col: "金融商品取引法は情報を出すけど、投資の失敗を保証はしないんだ。だからこそ、財務諸表を読み解く力が最強の武器になるよ！" },
+        { q: "企業活動（実体）を財務諸表（写体）に写し取る作業は？", a: ["模写", "作成（簿記）", "財務諸表分析", "ディスクロージャー"], tip: "現実の動きを数字に翻訳する作業のことだよ♪", c: 1, col: "簿記は、日々の取引を記録して財務諸表を作るプロセス。それに対して分析は、できた表を読んで中身を判断することなんだ。" },
+        { q: "財務諸表を読み解いて、企業の状況を判断することを？", a: ["簿記", "財務諸表分析", "記帳", "公告"], tip: "地図を見て「ここは安全かな？」と考えること！", c: 1, col: "分析ができるようになると、売上が上がっている理由や、借金が多すぎるリスクに気づけるようになるよ！" },
+        { q: "会社法において、計算書類に含まれる特有の表は？", a: ["キャッシュ・フロー計算書", "個別注記表", "附属明細表", "包括利益計算書"], tip: "法律によって、セットに含まれる表の名前が少し違うよ。", c: 1, col: "会社法ではB/S, P/L, S/Sの他に『個別注記表』が入るのが特徴。法律ごとに必要な情報がちょっとずつ違うんだね。" },
+        { q: "親会社と子会社を一つの組織として作成する表は？", a: ["個別財務諸表", "連結財務諸表", "グループ決算書", "合体諸表"], tip: "今の時代は、ファミリー全員のサイフを見るのが基本！", c: 1, col: "今の企業はたくさん子会社を持っているから、グループ全体（連結）で見ないと本当の実力はわからないんだよ。" },
+        { q: "仕入先（取引先）が財務諸表を見て気にするのは？", a: ["社員の服装", "代金の回収可能性（ツケを払えるか）", "新商品の名前", "社長の血液型"], tip: "「売った代金、ちゃんと払ってくれるかな？」と心配してるよ。", c: 1, col: "仕入先も立派な債権者。後払いで商品を売る（掛売り）とき、相手のB/Sを見て安心したいんだね。" },
+        { q: "金融商品取引法で、最も詳細な情報が載っている書類は？", a: ["決算短信", "有価証券報告書", "株主総会通知", "新聞の公告"], tip: "投資家にとっては、情報の「フルコース」みたいな存在！", c: 1, col: "有価証券報告書は、法律で決まった一番詳しい報告書。EDINETというシステムで誰でも無料で見ることができるよ。" },
+        { q: "上場企業が「もっとも早く」公表する公式情報は？", a: ["有価証券報告書", "決算短信", "官報", "社内報"], tip: "ニュースでよく聞く「決算発表」の主役だよ！", c: 1, col: "『短信（たんしん）』は速報性が命。有価証券報告書が完成する前に、まずは数字の要点だけをパッと出すんだ。" },
+        { q: "情報の適正性をチェックする監査制度が必要な理由は？", a: ["虚偽の情報だと自己責任が果たせないから", "税金を安くするため", "社員を監視するため", "法律のページを増やすため"], tip: "嘘の地図で迷子にならないように、チェックが必要なんだ！", c: 0, col: "監査があるから、私たちは公開された数字を信じて投資判断ができるんだね。会計の信頼を守るためのガードマンだよ！" }
+        // 30問まで作成可能ですが、一旦15問の代表例を実装（残りも同様の形式で追加可能）
+    ];
+
+    let currentPool = [];
+    let setIndex = 0;
+    let currentSet = [];
+    let qIdx = 0;
+    let score = 0;
+    let globalCorrect = 0;
+    let startTime;
+    let timer;
+    let lastCorrect = false;
+
+    function initGame() {
+        currentPool = [...quizData].sort(() => Math.random() - 0.5);
+        globalCorrect = 0;
+        startTime = Date.now();
+        startSet();
+    }
+
+    function startSet() {
+        if (currentPool.length === 0) { showClear(); return; }
+        currentSet = currentPool.splice(0, 5);
+        qIdx = 0;
+        score = 0;
+        showScreen('quiz-screen');
+        renderQuestion();
+        runTimer();
+    }
+
+    function runTimer() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => {
+            const sec = (Date.now() - startTime) / 1000;
+            document.getElementById('timer').innerText = sec.toFixed(1);
+        }, 100);
+    }
+
+    function renderQuestion() {
+        const q = currentSet[qIdx];
+        document.getElementById('q-text').innerText = q.q;
+        document.getElementById('mini-tip').innerText = "💡 " + q.tip;
+        document.getElementById('step-label').innerText = `Step ${Math.floor(globalCorrect/5)+1}`;
+        document.getElementById('p-fill').style.width = `${(qIdx/5)*100}%`;
+
+        const container = document.getElementById('choice-container');
+        container.innerHTML = '';
+        q.a.forEach((txt, i) => {
+            const b = document.createElement('button');
+            b.className = 'btn choice-btn';
+            b.innerText = txt;
+            b.onclick = () => checkAnswer(i);
+            container.appendChild(b);
+        });
+    }
+
+    function checkAnswer(idx) {
+        clearInterval(timer);
+        const q = currentSet[qIdx];
+        lastCorrect = (idx === q.c);
+        
+        document.getElementById('f-emoji').innerText = lastCorrect ? "🍩" : "🍮";
+        document.getElementById('f-title').innerText = lastCorrect ? "大正解！天才かも！" : "おしい！復習しよ♪";
+        document.getElementById('f-title').style.color = lastCorrect ? "var(--main-pink)" : "#777";
+        document.getElementById('f-column').innerText = q.col;
+        document.getElementById('next-btn').innerText = (lastCorrect && qIdx === 4) ? "ステップ完了！" : (lastCorrect ? "次へ♪" : "ステップの最初から");
+
+        showScreen('feedback-screen');
+    }
+
+    function goNext() {
+        if (lastCorrect) {
+            if (qIdx === 4) {
+                globalCorrect += 5;
+                startSet();
+            } else {
+                qIdx++;
+                showScreen('quiz-screen');
+                renderQuestion();
+                runTimer();
+            }
+        } else {
+            qIdx = 0;
+            showScreen('quiz-screen');
+            renderQuestion();
+            runTimer();
+        }
+    }
+
+    function showClear() {
+        const time = document.getElementById('timer').innerText;
+        document.getElementById('final-stats').innerText = `全問クリア！タイム: ${time}秒`;
+        showScreen('clear-screen');
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+</script>
+</body>
+</html>
